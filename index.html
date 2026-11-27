@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hosting Panel</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+body.home{background:linear-gradient(160deg,#eef4fb 0%,#f8fafc 55%,#eef7f0 100%);color:#1f2937}
+.c{max-width:860px;margin:0 auto;padding:18px 14px 40px}
+a{color:#38bdf8;text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+h2{color:#f8fafc;font-size:22px}
+input,select,button,textarea{padding:10px 12px;margin:4px 2px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;font-size:14px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+input[type=file]{width:100%;border-style:dashed;padding:12px}
+textarea{width:100%;min-height:200px;direction:ltr;text-align:left;font-family:Consolas,monospace}
+button,.btn{cursor:pointer;background:#16a34a;border:1px solid #15803d;color:#fff;font-weight:600;border-radius:10px;padding:10px 14px;display:inline-block;font-size:14px}
+.btn:hover{text-decoration:none;filter:brightness(1.15)}button:hover{filter:brightness(1.15)}button:disabled{opacity:.4;cursor:default}
+button.r{background:#dc2626;border-color:#b91c1c}button.y{background:#d97706;border-color:#b45309}.btn.b{background:#2563eb;border-color:#1d4ed8}
+.box{background:#1e293b;padding:16px;border-radius:14px;margin:14px 0;border:1px solid #334155;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.grid .btn{text-align:center;padding:22px 10px;font-size:17px}
+pre{background:#020617;color:#4ade80;padding:12px;border-radius:10px;height:320px;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;border:1px solid #334155}
+pre.code{height:auto;max-height:260px;color:#e2e8f0}
+code{background:#0b1220;padding:2px 6px;border-radius:6px;direction:ltr;display:inline-block}
+small{color:#94a3b8}.m{background:#3730a3;border:1px solid #4f46e5;padding:10px 14px;border-radius:10px;margin:10px 0}
+.warn{background:#78350f;border:1px solid #b45309;padding:10px 14px;border-radius:10px;margin:10px 0}
+.big{font-size:20px;direction:ltr;display:inline-block;background:#020617;padding:8px 14px;border-radius:10px;color:#4ade80}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+/* الصفحة الرئيسية */
+.home .top{display:flex;justify-content:center;margin:8px 0 6px}
+.home form.sf{display:flex;gap:6px;background:#fff;padding:4px;border-radius:999px;border:1px solid #d7dee8;box-shadow:0 3px 12px rgba(30,64,175,.08);width:100%;max-width:420px}
+.home form.sf input{flex:1;margin:0;padding:8px 14px;font-size:15px;border:0;border-radius:999px;background:transparent;color:#111;box-shadow:none}
+.home form.sf button{margin:0;padding:8px 18px;border:0;border-radius:999px;background:#2563eb;color:#fff}
+.home h1{text-align:center;font-size:30px;margin:18px 0 6px;color:#1e3a8a}
+.hb{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px 20px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.04);line-height:1.9;white-space:pre-wrap;font-size:16px;color:#1f2937}
+.hb.n{color:#6b7280;text-align:center}
+.home .bar{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+.home .bar .top{flex:1;margin:0}
+a.gear{font-size:26px;line-height:1;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d7dee8;border-radius:50%;box-shadow:0 3px 12px rgba(30,64,175,.08);color:#1e3a8a}
+a.gear:hover{text-decoration:none;background:#eff6ff}
+.home .hb input[type=text],.home .hb input[name=name]{width:100%;background:#fff;color:#111;border:1px solid #cbd5e1;direction:ltr;text-align:left}
+.home .hb textarea{background:#fff;color:#111;border:1px solid #cbd5e1}
+.home .hb input[type=file]{background:#f8fafc;color:#111;border-color:#94a3b8}
+.home .hb button{background:#16a34a}
+.home .hb .btn.b{margin:4px 0}
+.home .hb .big{background:#f1f5f9;color:#166534}
+.hb.f{white-space:normal;padding-top:6px}
+.home .hb b{display:block;margin-top:8px}
+.home .m{background:#e0e7ff;border-color:#a5b4fc;color:#1e1b4b}
+.home .warn{background:#fef3c7;border-color:#f59e0b;color:#78350f}
+.foot{text-align:center;color:#9ca3af;font-size:13px;margin-top:30px}.foot a{color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="c" id="app"></div>
+<script>
+"use strict";
+// ============================================================
+//  اعدادات (غيّرها من هنا)
+//  API_URL = عنوان السيرفر (ملف server.js) اللي بيشغل البوتات والمواقع.
+//  مثال: "https://my-server.com:8080"   او "http://203.0.113.5:8080"
+//  سيبه فاضي "" لو server.js هو اللي بيفتح الصفحة دي (نفس العنوان).
+//  تقدر كمان تغيره من اللوحة: الاعدادات ← اعدادات متقدمة.
+// ============================================================
+const API_URL = "";
+// ============================================================
+
+const DEFAULT_HASH = "a713619d258fcf071f4d791c8006a91e8693857786a87497a1ac02df5f2feb04"; // هاش الكلمة الاولى (مش نص)
+const DEFAULT_MAX_SITES = 10;
+const NAME_RE = /^[A-Za-z0-9_-]{1,40}$/, GIT_RE = /^https:\/\/[A-Za-z0-9._~:\/?#@!$&'()*+,;=%-]+$/;
+
+// ---------------- نصوص ----------------
+const TR = {
+ title:["لوحة الاستضافة","Hosting Panel"], home:["الرئيسية","Home"], searchph:["ابحث هنا...","Search here..."], searchbtn:["🔍 بحث","🔍 Search"],
+ noresults:["لا توجد نتائج مطابقة لـ","No matching results for"], tryother:["جرّب كلمات مختلفة او تأكد من الكتابة.","Try different words or check your spelling."],
+ instr:["التعليمات","Instructions"], admin:["لوحة الأدمن","Admin panel"], settings:["⚙ الاعدادات","⚙ Settings"], back:["← رجوع","← Back"], logout:["خروج","Log out"],
+ language:["اللغة","Language"], langsaved:["اتغيرت اللغة","Language changed"], sites:["🌐 المواقع","🌐 Websites"], nothing:["مفيش حاجة لسه","Nothing yet"],
+ siteupload:["🌐 رفع موقع","🌐 Upload a website"], editinstr:["📝 تعديل التعليمات","📝 Edit instructions"], advanced:["🔧 اعدادات متقدمة","🔧 Advanced settings"],
+ name_ph:["الاسم (انجليزي)","Name (English letters)"], badname:["الاسم حروف انجليزي وارقام و - _ بس (لحد 40)","Name: English letters, digits, - and _ only (max 40)"], nameused:["الاسم مستخدم","Name already used"],
+ running:["🟢 شغال","🟢 Running"], stopped:["🔴 واقف","🔴 Stopped"], 
+ run:["▶ تشغيل","▶ Run"], stop:["■ ايقاف","■ Stop"], del:["حذف","Delete"], sure:["متأكد؟ هيتمسح كل حاجة","Sure? Everything will be deleted"],
+ save:["حفظ","Save"], saved:["اتحفظ","Saved"], upload:["رفع ملفات","Upload files"], uploadbtn:["رفع وتثبيت","Upload & install"], files:["الملفات","Files"],
+ github:["او من GitHub (ريبو عام)","Or from GitHub (public repo)"], gitbtn:["سحب","Clone"], pullbtn:["تحديث من GitHub","Update from GitHub"], badgit:["لازم رابط https صحيح","Need a valid https URL"],
+ cloning:["بيتم سحب الريبو...","Cloning repo..."], 
+ 
+ nofiles:["ماختارتش ملفات","No files selected"],
+ 
+ 
+ 
+ 
+ 
+ limitsites:["وصلت للحد الاقصى للمواقع. احذف موقع الاول.","Website limit reached. Delete a site first."],
+ sitefilesh:["1) ارفع الملفات (index.html وباقي الملفات، او ملف zip)","1) Upload the files (index.html and others, or one zip)"], sitecodeh:["او 2) اكتب الكود هنا (بيتحفظ كـ index.html)","Or 2) Write the code here (saved as index.html)"],
+ siterunhint:["بعد ما تدوس تشغيل هيطلعلك البورت والرابط.","After you press Run you get the port and the link."], needsite:["ارفع ملفات الموقع او اكتب الكود","Upload the site files or write the code"],
+ needindex:["لازم يكون فيه ملف index.html","An index.html file is required"], badzip:["ملف zip غير صالح او كبير","Invalid or too large zip"], port:["البورت","Port"], sitelink:["الرابط","Link"], sitelink2:["رابط تاني (على بورت اللوحة)","Second link (on the panel port)"],
+ siteoff:["الموقع واقف. دوس تشغيل.","Site is stopped. Press Run."], editcode:["تعديل index.html","Edit index.html"], siteok:["اترفع","Uploaded"], uploadsite:["رفع ملفات للموقع","Upload site files"],
+ limits:["الحدود","Limits"], lsites:["اقصى عدد مواقع","Max websites"], 
+ badlimits:["قيمة غير صالحة (من 1 لـ 1000)","Invalid value (1 to 1000)"],
+ secret:["كلمة سر الدخول","Login secret word"], secrethint:["الكلمة اللي بتكتبها في خانة البحث في الصفحة الرئيسية عشان تدخل. مش بتظهر في اي حتة.","The word you type in the front-page search box to get in. It is never shown anywhere."],
+ secretbtn:["تغيير كلمة السر","Change secret"], secretsaved:["اتغيرت كلمة السر. من دلوقتي ادخل بيها من خانة البحث.","Secret changed. Use it in the search box from now on."], badsecret:["كلمة السر لازم تكون من 4 لـ 100 حرف","Secret must be 4-100 characters"],
+ instrhint:["الصفحة الرئيسية بتعرض النص ده. سيب سطر فاضي بين كل جزء وجزء عشان يظهر في مربع لوحده.","The home page shows this text. Leave an empty line between parts so each part shows in its own box."],
+ instrreset:["رجّع النص الاصلي","Reset to the default text"], instrsaved:["اتحفظت التعليمات","Instructions saved"], viewhome:["عرض الصفحة الرئيسية","View the home page"],
+ apiurl:["عنوان السيرفر (API) - فاضي = نفس عنوان الصفحة","Server address (API) - empty = same address as this page"], apisaved:["اتحفظ عنوان السيرفر","Server address saved"],
+ basehost:["الدومين او الـIP اللي بيظهر في روابط المواقع (فاضي = تلقائي)","Domain or IP used in site links (empty = automatic)"],
+ modeapi:["🟢 متصل بالسيرفر (المواقع بتشتغل فعلا ولها رابط)","🟢 Connected to the server (sites really run and get a link)"],
+ modelocal:["🟡 من غير سيرفر: كل حاجة متخزنة في المتصفح ده بس. المواقع بتتعرض كمعاينة بس. حط عنوان السيرفر في الاعدادات المتقدمة.","🟡 No server: everything is stored in this browser only. Sites open as a preview only. Set the server address in Advanced settings."],
+ 
+ preview:["معاينة (في المتصفح ده بس)","Preview (this browser only)"], openpreview:["فتح المعاينة","Open preview"], localnote:["الموقع ده متخزن في المتصفح ده بس. مفيش رابط عام من غير سيرفر.","This site is stored in this browser only. There is no public link without a server."],
+ srvdown:["مش قادر اوصل للسيرفر","Cannot reach the server"], dlbackend:["ملف server.js","server.js file"], err:["حصل خطأ","Error"],
+ gearttl:["الاعدادات","Settings"], pubset:["الاعدادات","Settings"], uploadhome:["رفع موقع","Upload a website"], sitelinkready:["الموقع شغال! ده الرابط:","Your site is live! Here is the link:"],
+ namehint:["اسم الموقع (حروف انجليزي وارقام و - _ بس)","Site name (English letters, digits, - and _ only)"], upanother:["رفع موقع تاني","Upload another site"], copy:["نسخ الرابط","Copy link"], copied:["اتنسخ","Copied"], openlink:["فتح الموقع","Open site"],
+ toobig:["الملفات كبيرة (الحد 20 ميجا)","Files too large (limit 20 MB)"], viewinstr:["📖 التعليمات","📖 Instructions"], uploadgo:["رفع موقع","Upload site"], codeorfiles:["او اكتب الكود بنفسك","Or write the code yourself"],
+ siteph:["<h1>اهلا</h1>","<h1>Hello</h1>"], 
+};
+const LANG0 = () => (localStorage.getItem("lang") === "en" ? "en" : "ar");
+const t = (k) => TR[k][LANG0() === "ar" ? 0 : 1];
+const DEFAULT_INSTR = {
+ ar: "اهلا بيك! دي صفحة التعليمات.\n\nرفع موقع: من الصفحة الرئيسية اكتب اسم انجليزي، ارفع الملفات (او اكتب الكود)، وبعدين دوس تشغيل. هتاخد رابط الموقع.\n\nاللغة بتتغير من الترس ⚙ فوق.",
+ en: "Welcome! This is the instructions page.\n\nUpload a website: on the home page type an English name, upload the files (or write the code), then press Run. You get the site link.\n\nChange the language from the gear icon ⚙ at the top."
+};
+
+// ---------------- أدوات ----------------
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const $app = document.getElementById("app");
+let flash = [];
+let timers = [];
+
+function sha256(str) {   // SHA-256 بالجافاسكريبت (بتشتغل حتى من غير https)
+  const K = []; for (let i = 2, n = 0; n < 64; i++) { let p = true; for (let j = 2; j * j <= i; j++) if (i % j === 0) { p = false; break; } if (p) { K[n++] = (Math.cbrt(i) % 1) * 4294967296 | 0; } }
+  let H = []; for (let i = 2, n = 0; n < 8; i++) { let p = true; for (let j = 2; j * j <= i; j++) if (i % j === 0) { p = false; break; } if (p) { H[n++] = (Math.sqrt(i) % 1) * 4294967296 | 0; } }
+  const b = new TextEncoder().encode(str), l = b.length, nb = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(nb);
+  m.set(b); m[l] = 0x80; const dv = new DataView(m.buffer); dv.setUint32(nb - 4, (l * 8) >>> 0); dv.setUint32(nb - 8, Math.floor(l * 8 / 4294967296));
+  const w = new Array(64);
+  for (let o = 0; o < nb; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3), s1 = ((c >>> 17) | (c << 15)) ^ ((c >>> 19) | (c << 13)) ^ (c >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7)), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10)), mj = (a & bb) ^ (a & c) ^ (bb & c), t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H = [H[0] + a, H[1] + bb, H[2] + c, H[3] + d, H[4] + e, H[5] + f, H[6] + g, H[7] + h].map((x) => x | 0);
+  }
+  return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+const FOLD = new Map(Array.from("ᴅᴏɴ⁷⁸ᴀʙᴄᴇꜰɢʜɪᴊᴋʟᴍǫʀsᴛᴜᴠᴡʏᴢ⁰¹²³⁴⁵⁶⁹").map((c, i) => [c, Array.from("don78abcefghijklmqrstuvwyz01234569")[i]]));
+const fold = (w) => Array.from(String(w || "").trim().toLowerCase()).map((c) => FOLD.get(c) || c).join("");
+const secretHash = (w) => sha256(fold(w));
+
+function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+const readU8 = async (file) => new Uint8Array(await file.arrayBuffer());
+const dec = (u8) => new TextDecoder().decode(u8);
+const enc = (s) => new TextEncoder().encode(s);
+const baseName = (f) => String(f).replace(/\\/g, "/").split("/").pop();
+const fmtDate = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
+
+// فك zip في المتصفح (من غير مكتبات)
+async function unzip(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("zip");
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true), total = 0; const out = [];
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("zip");
+    const flags = dv.getUint16(p + 8, true), method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), usize = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), loff = dv.getUint32(p + 42, true);
+    const name = dec(u8.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
+    if (name.endsWith("/")) continue;
+    if (flags & 1) throw new Error("zip");
+    total += usize; if (total > 50 * 1024 * 1024 || usize > 20 * 1024 * 1024) throw new Error("zip");
+    if (name.split("/").includes("..") || name.startsWith("/")) throw new Error("zip");
+    const ln = dv.getUint16(loff + 26, true), lx = dv.getUint16(loff + 28, true), s = loff + 30 + ln + lx, raw = u8.subarray(s, s + csize);
+    let data;
+    if (method === 0) data = raw.slice();
+    else if (method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else throw new Error("zip");
+    out.push({ path: name, data });
+  }
+  return out;
+}
+// يجمع ملفات الموقع من خانة الرفع (zip بيتفك)
+async function collectSiteFiles(input) {
+  const out = [];
+  for (const f of Array.from(input.files || [])) {
+    const u8 = await readU8(f);
+    if (/\.zip$/i.test(f.name)) { for (const x of await unzip(u8)) { if (!baseName(x.path).startsWith(".")) out.push(x); } }
+    else if (!f.name.startsWith(".")) out.push({ path: f.name, data: u8 });
+  }
+  // لو الـzip جواه فولدر واحد بيلف كل حاجة، نشيله
+  const hasRootIndex = out.some((x) => x.path === "index.html");
+  if (!hasRootIndex && out.length) {
+    const first = out[0].path.split("/")[0];
+    if (out.every((x) => x.path.startsWith(first + "/")) && out.some((x) => x.path === first + "/index.html")) out.forEach((x) => (x.path = x.path.slice(first.length + 1)));
+  }
+  return out;
+}
+
+// ---------------- تخزين محلي (المتصفح) ----------------
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const lsSet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const DB = new Promise((res, rej) => { const r = indexedDB.open("panel", 1); r.onupgradeneeded = () => { r.result.createObjectStore("sites", { keyPath: "name" }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function idb(store, mode, fn) { const db = await DB; return new Promise((res, rej) => { const tx = db.transaction(store, mode); const rq = fn(tx.objectStore(store)); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }); }
+const dbAll = (s) => idb(s, "readonly", (o) => o.getAll());
+const dbGet = (s, n) => idb(s, "readonly", (o) => o.get(n));
+const dbPut = (s, v) => idb(s, "readwrite", (o) => o.put(v));
+const dbDel = (s, n) => idb(s, "readwrite", (o) => o.delete(n));
+
+// ---------------- السيرفر (API) ----------------
+const apiBase = () => (localStorage.getItem("api_url") !== null ? localStorage.getItem("api_url") : API_URL).replace(/\/+$/, "");
+let backendUp = false;
+const token = () => localStorage.getItem("tok") || "";
+async function rawApi(p, opt) {
+  opt = opt || {};
+  const h = { Authorization: "Bearer " + token() };
+  if (opt.body) h["Content-Type"] = "application/json";
+  const r = await fetch(apiBase() + p, { method: opt.body ? "POST" : (opt.method || "GET"), headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  return r;
+}
+async function api(p, body) {
+  const r = await rawApi(p, { body });
+  if (r.status === 401) { logout(); throw new Error("login"); }
+  let j = {}; try { j = await r.json(); } catch (e) { /* not json */ }
+  if (!r.ok) throw new Error(j.error || t("err"));
+  return j;
+}
+async function pingBackend() {
+  backendUp = false;
+  try {
+    const r = await fetch(apiBase() + "/api/ping", { cache: "no-store" });
+    if (r.ok) { const j = await r.json(); backendUp = j && j.ok === true; }
+  } catch (e) { backendUp = false; }
+  return backendUp;
+}
+const auth = () => sessionStorage.getItem("auth");          // "api" | "local" | null
+const isApi = () => auth() === "api";
+function logout() { sessionStorage.removeItem("auth"); localStorage.removeItem("tok"); }
+
+// ---------------- اعدادات ----------------
+const localMax = () => lsGet("max_sites", DEFAULT_MAX_SITES);
+async function getSet() {
+  if (isApi()) { const j = await api("/api/settings"); return { max_sites: j.max_sites, base_host: j.base_host || "" }; }
+  return { max_sites: localMax(), base_host: "" };
+}
+function localInstr() { return lsGet("instr", {}); }
+async function getInstr() {
+  const l = LANG0(); let ins = null;
+  if (backendUp) { try { const r = await fetch(apiBase() + "/api/public", { cache: "no-store" }); const j = await r.json(); ins = j.instructions; } catch (e) { /* use local */ } }
+  if (!ins) ins = localInstr();
+  const v = ins && ins[l];
+  return typeof v === "string" && v.trim() ? v : DEFAULT_INSTR[l];
+}
+
+// ---------------- قوالب الصفحات ----------------
+const nav = (back) => `<div class="row"><a href="#${back || "/admin"}">${t("back")}</a><span><a href="#/" style="margin:0 8px">${t("home")}</a><button class="r" data-act="logout">${t("logout")}</button></span></div>`;
+const statusBar = () => `<div class="${isApi() ? "m" : "warn"}">${isApi() ? t("modeapi") : t("modelocal")}</div>`;
+
+async function pubBase() {
+  if (!backendUp) return "";
+  try { const r = await fetch(apiBase() + "/api/public", { cache: "no-store" }); const j = await r.json(); return j.base_host || ""; } catch (e) { return ""; }
+}
+async function pHome() {
+  const q = pHome.q, searched = pHome.searched; pHome.searched = false;
+  return { home: true, html: `<div class="bar"><div class="top"><form class="sf" data-form="search"><input name="q" value="${esc(q || "")}" placeholder="${esc(t("searchph"))}" autocomplete="off"><button>${t("searchbtn")}</button></form></div>
+<a class="gear" href="#/settings" title="${esc(t("gearttl"))}" aria-label="${esc(t("gearttl"))}">⚙</a></div>
+<h1>${t("uploadhome")}</h1>
+${searched ? `<div class="hb n">${t("noresults")} «${esc(q)}»<br>${t("tryother")}</div>` : ""}
+<div class="hb f"><form data-form="pubnew">
+<b>${t("namehint")}</b><input name="name" placeholder="my-site" required maxlength="40" pattern="[A-Za-z0-9_-]{1,40}" autocomplete="off">
+<b>${t("sitefilesh")}</b><input type="file" name="files" multiple>
+<b>${t("codeorfiles")}</b><textarea name="code" placeholder="${esc(t("siteph"))}"></textarea>
+<button>${t("run")}</button></form></div>
+<div class="foot">${auth() ? `<a href="#/admin">${t("admin")}</a>` : ""}</div>` };
+}
+async function pPubSettings() {
+  const l = LANG0();
+  return { home: true, html: `<div class="row"><a href="#/">${t("back")}</a></div><h1>${t("pubset")}</h1>
+<div class="hb"><b>${t("language")}</b><button data-act="lang" data-v="ar" ${l === "ar" ? "disabled" : ""}>العربية</button> <button data-act="lang" data-v="en" ${l === "en" ? "disabled" : ""}>English</button></div>
+<div class="hb"><a class="btn b" href="#/">${t("siteupload")}</a> <a class="btn b" href="#/instructions">${t("viewinstr")}</a></div>` };
+}
+async function pPubInstr() {
+  const boxes = (await getInstr()).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  return { home: true, html: `<div class="row"><a href="#/settings">${t("back")}</a></div><h1>${t("instr")}</h1>${boxes.map((x) => `<div class="hb">${esc(x)}</div>`).join("")}` };
+}
+async function pDone() {
+  let d = null; try { d = JSON.parse(sessionStorage.getItem("last") || "null"); } catch (e) { /* none */ }
+  if (!d) return pHome();
+  const bh = await pubBase(); const l = siteLinks({ name: d.name, port: d.port, disabled: false }, bh); const link = l.port || l.path;
+  return { home: true, html: `<h1>🎉 ${esc(d.name)}</h1><div class="hb">${t("sitelinkready")}<br><a class="big" href="${esc(link)}" target="_blank">${esc(link)}</a><br>
+<button data-act="copylink" data-v="${esc(link)}">${t("copy")}</button> <a class="btn b" href="${esc(link)}" target="_blank">${t("openlink")}</a></div>
+<div class="hb"><a class="btn b" href="#/">${t("upanother")}</a></div>` };
+}
+async function pAdmin() {
+  return `<div class="row"><h2>${t("admin")}</h2><span><a href="#/" style="margin:0 8px">${t("home")}</a><button class="r" data-act="logout">${t("logout")}</button></span></div>${statusBar()}
+<div class="grid"><a class="btn b" href="#/admin/sites">${t("sites")}</a><a class="btn y" href="#/admin/instructions">${t("editinstr")}</a><a class="btn" href="#/admin/advanced">${t("advanced")}</a></div>`;
+}
+async function pAdvanced() {
+  const s = await getSet();
+  return `${nav("/admin")}<h2>${t("advanced")}</h2>${statusBar()}
+<div class="box"><b>${t("secret")}</b><br><small>${t("secrethint")}</small><form data-form="secret"><input type="password" name="secret" placeholder="${esc(t("secret"))}" autocomplete="new-password"><button>${t("secretbtn")}</button></form></div>
+<div class="box"><form data-form="apiurl">${t("apiurl")}:<br><input name="api" value="${esc(localStorage.getItem("api_url") !== null ? localStorage.getItem("api_url") : API_URL)}" size="34" style="direction:ltr" placeholder="https://my-server.com:8080"><button>${t("save")}</button></form></div>
+${isApi() ? `<div class="box"><form data-form="base">${t("basehost")}:<br><input name="base_host" value="${esc(s.base_host)}" size="30" style="direction:ltr"><button>${t("save")}</button></form></div>` : ""}
+<div class="box"><form data-form="limits">${t("lsites")}: <input type="number" name="max_sites" value="${s.max_sites}" min="1" max="1000"><button>${t("save")}</button></form></form></div>`;
+}
+async function pInstr() {
+  const rtl = LANG0() === "ar";
+  return `${nav("/admin")}<h2>${t("editinstr")}</h2><div class="box"><small>${t("instrhint")}</small>
+<form data-form="instr"><textarea name="text" style="direction:${rtl ? "rtl" : "ltr"};text-align:start;min-height:300px">${esc(await getInstr())}</textarea><br>
+<button>${t("save")}</button> <button class="y" name="reset" value="1">${t("instrreset")}</button> <a class="btn b" href="#/" target="_blank">${t("viewhome")}</a></form></div>`;
+}
+
+// ----- مواقع -----
+async function listSites() {
+  if (isApi()) return await api("/api/sites");
+  return (await dbAll("sites")).map((s) => ({ name: s.name, port: 0, disabled: !s.running, local: true }));
+}
+function siteHostName(base_host) {
+  if (base_host) return base_host;
+  try { return new URL(apiBase() || location.href).hostname; } catch (e) { return "localhost"; }
+}
+function siteLinks(s, base_host) {
+  const path = (apiBase() || location.origin) + "/s/" + s.name + "/";
+  return { port: s.port && !s.disabled ? `http://${siteHostName(base_host)}:${s.port}/` : "", path: s.disabled ? "" : path };
+}
+async function pSites() {
+  const rows = await listSites(); const bh = isApi() ? (await getSet()).base_host : "";
+  return `${nav()}<h2>${t("sites")}</h2>${statusBar()}
+${rows.map((s) => { const l = s.local ? {} : siteLinks(s, bh); const link = l.port || l.path; return `<div class="box"><a href="#/admin/site/${esc(s.name)}"><b>${esc(s.name)}</b></a> - ${s.disabled ? t("stopped") : t("running")}${link ? ` - <a href="${esc(link)}" target="_blank">${esc(link)}</a>` : ""}</div>`; }).join("") || `<p>${t("nothing")}</p>`}
+<a class="btn b" href="#/admin/sites/new">+ ${t("siteupload")}</a>`;
+}
+async function pSiteNew() {
+  return `${nav("/admin")}<h2>${t("siteupload")}</h2>${statusBar()}<div class="box"><form data-form="sitenew">
+<input name="name" placeholder="${esc(t("name_ph"))}" required><br><b>${t("sitefilesh")}</b><br><input type="file" name="files" multiple><br>
+<b>${t("sitecodeh")}</b><br><textarea name="code" placeholder="${esc(t("siteph"))}"></textarea><br><button>${t("run")}</button><br><small>${t("siterunhint")}</small></form></div>`;
+}
+async function pSite(name) {
+  if (!isApi()) {
+    const s = await dbGet("sites", name); if (!s) return pSites();
+    const idx = s.files.find((f) => f.path === "index.html");
+    return `${nav("/admin/sites")}<h2>${esc(name)}</h2>${statusBar()}
+<div class="box">${s.running ? t("running") : t("stopped")} - ${t("preview")}<br><small>${t("localnote")}</small><br>
+<button data-act="siterun" data-n="${esc(name)}">${t("run")}</button><button data-act="sitestoplocal" data-n="${esc(name)}">${t("stop")}</button>${s.running ? `<button class="b" data-act="siteopen" data-n="${esc(name)}">${t("openpreview")}</button>` : ""}</div>
+<div class="box"><b>${t("uploadsite")}</b><form data-form="siteupload" data-n="${esc(name)}"><input type="file" name="files" multiple><button>${t("upload")}</button></form></div>
+<div class="box"><b>${t("editcode")}</b><form data-form="sitecode" data-n="${esc(name)}"><textarea name="code">${esc(idx ? dec(new Uint8Array(idx.data)) : "")}</textarea><br><button>${t("save")}</button></form></div>
+<div class="box"><b>${t("files")}</b><ul style="direction:ltr">${s.files.map((f) => `<li>${esc(f.path)}</li>`).join("")}</ul></div>
+<div class="box"><button class="r" data-act="sitedel" data-n="${esc(name)}" data-confirm="1">${t("del")}</button></div>`;
+  }
+  const s = await api("/api/sites/" + encodeURIComponent(name)); const bh = (await getSet()).base_host; const l = siteLinks(s, bh);
+  const act = (a, lab) => `<button data-act="siteact" data-a="${a}" data-n="${esc(name)}">${t(lab)}</button>`;
+  return `${nav("/admin/sites")}<h2>${esc(name)}</h2>${statusBar()}
+<div class="box">${s.disabled ? `${t("stopped")}<br><small>${t("siteoff")}</small>` : `${t("running")}<br>${l.port ? `${t("port")}: <span class="big">${s.port}</span><br>${t("sitelink")}: <a class="big" href="${esc(l.port)}" target="_blank">${esc(l.port)}</a><br><small>${t("sitelink2")}: <a href="${esc(l.path)}" target="_blank">${esc(l.path)}</a></small>` : `${t("sitelink")}: <a class="big" href="${esc(l.path)}" target="_blank">${esc(l.path)}</a>`}`}<br>${act("start", "run")}${act("stop", "stop")}</div>
+<div class="box"><b>${t("uploadsite")}</b><form data-form="siteupload" data-n="${esc(name)}"><input type="file" name="files" multiple><button>${t("upload")}</button></form></div>
+<div class="box"><b>${t("editcode")}</b><form data-form="sitecode" data-n="${esc(name)}"><textarea name="code">${esc(s.index)}</textarea><br><button>${t("save")}</button></form></div>
+<div class="box"><b>${t("github")}</b><form data-form="git" data-n="${esc(name)}"><input name="url" size="34" placeholder="https://github.com/user/repo" style="direction:ltr"><button>${t("gitbtn")}</button></form>
+${s.git ? `<button class="y" data-act="pull" data-n="${esc(name)}">${t("pullbtn")}</button>` : ""}</div>
+<div class="box"><b>${t("files")}</b><ul style="direction:ltr">${s.files.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>
+<div class="box"><button class="r" data-act="siteact" data-a="delete" data-n="${esc(name)}" data-confirm="1">${t("del")}</button></div>`;
+}
+
+// ---------------- معاينة الموقع المحلي (من غير سيرفر) ----------------
+const MIME = { html: "text/html", css: "text/css", js: "text/javascript", json: "application/json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", svg: "image/svg+xml", webp: "image/webp", ico: "image/x-icon", txt: "text/plain", mp3: "audio/mpeg", mp4: "video/mp4" };
+function buildPreview(files) {
+  const map = new Map(files.map((f) => [f.path.replace(/^\.?\//, ""), f]));
+  const get = (u) => { if (!u || /^(https?:|data:|blob:|\/\/|#|mailto:|javascript:)/i.test(u)) return null; return map.get(u.split("#")[0].split("?")[0].replace(/^\.\//, "").replace(/^\//, "")) || null; };
+  const blob = (f) => URL.createObjectURL(new Blob([f.data], { type: (MIME[f.path.split(".").pop().toLowerCase()] || "application/octet-stream") }));
+  const doc = new DOMParser().parseFromString(dec(new Uint8Array(map.get("index.html").data)), "text/html");
+  doc.querySelectorAll("link[rel~=stylesheet]").forEach((l) => { const f = get(l.getAttribute("href")); if (f) { const s = doc.createElement("style"); s.textContent = dec(new Uint8Array(f.data)); l.replaceWith(s); } });
+  doc.querySelectorAll("script[src]").forEach((sc) => { const f = get(sc.getAttribute("src")); if (f) { const n = doc.createElement("script"); if (sc.type) n.type = sc.type; n.textContent = dec(new Uint8Array(f.data)).replace(/<\/script/gi, "<\\/script"); sc.replaceWith(n); } });
+  doc.querySelectorAll("[src],[poster]").forEach((el) => ["src", "poster"].forEach((a) => { const f = el.hasAttribute(a) && get(el.getAttribute(a)); if (f) el.setAttribute(a, blob(f)); }));
+  return URL.createObjectURL(new Blob(["<!doctype html>" + doc.documentElement.outerHTML], { type: "text/html" }));
+}
+
+// ---------------- التوجيه والعرض ----------------
+let renderId = 0;
+async function render() {
+  const my = ++renderId; timers.forEach(clearInterval); timers = [];
+  const h = (location.hash || "#/").slice(1); const parts = h.split("/").filter(Boolean);
+  let page;
+  try {
+    if (parts[0] === "settings") page = await pPubSettings();
+    else if (parts[0] === "instructions") page = await pPubInstr();
+    else if (parts[0] === "done") page = await pDone();
+    else if (parts[0] !== "admin") page = await pHome();
+    else if (!auth()) { location.hash = "#/"; return; }
+    else {
+      const s = parts[1], n = decodeURIComponent(parts[2] || "");
+      if (!s) page = await pAdmin();
+      else if (s === "advanced") page = await pAdvanced();
+      else if (s === "instructions") page = await pInstr();
+      else if (s === "sites") page = parts[2] === "new" ? await pSiteNew() : await pSites();
+      else if (s === "site" && n) page = await pSite(n);
+      else page = await pAdmin();
+    }
+  } catch (e) {
+    if (e.message === "login") { location.hash = "#/"; return; }
+    page = `${nav()}<div class="warn">${esc(e.message || t("err"))}</div>`;
+  }
+  if (my !== renderId) return;
+  const home = typeof page === "object";
+  document.body.className = home ? "home" : "";
+  document.documentElement.dir = LANG0() === "ar" ? "rtl" : "ltr"; document.documentElement.lang = LANG0();
+  const fl = flash.map((m) => `<div class="m">${esc(m)}</div>`).join(""); flash = [];
+  $app.innerHTML = fl + (home ? page.html : page);
+}
+const go = (h) => { if (location.hash === h) render(); else location.hash = h; };
+window.addEventListener("hashchange", render);
+
+// ---------------- الاحداث ----------------
+async function afterApi(fn, back) { try { await fn(); } catch (e) { if (e.message !== "login") flash.push(e.message); } if (back) go(back); else render(); }
+document.addEventListener("click", async (ev) => {
+  const el = ev.target.closest("[data-act]"); if (!el) return;
+  if (el.dataset.confirm && !confirm(t("sure"))) return;
+  const a = el.dataset.act, n = el.dataset.n, v = el.dataset.v;
+  if (a === "logout") { logout(); return go("#/"); }
+  if (a === "copylink") { try { await navigator.clipboard.writeText(v); el.textContent = t("copied"); } catch (e) { window.prompt("", v); } return; }
+  if (a === "lang") { localStorage.setItem("lang", v); flash.push(t("langsaved")); return render(); }
+  if (a === "siteact") {
+    const act = el.dataset.a; return afterApi(async () => { await api("/api/sites/" + encodeURIComponent(n) + "/" + act, {}); }, act === "delete" ? "#/admin/sites" : null);
+  }
+  if (a === "pull") return afterApi(async () => { await api("/api/sites/" + encodeURIComponent(n) + "/pull", {}); flash.push(t("cloning")); });
+  if (a === "sitedel") { await dbDel("sites", n); return go("#/admin/sites"); }
+  if (a === "siterun" || a === "sitestoplocal") {
+    const s = await dbGet("sites", n); s.running = a === "siterun"; await dbPut("sites", s);
+    if (s.running) { try { window.open(buildPreview(s.files), "_blank"); } catch (e) { flash.push(e.message); } }
+    return render();
+  }
+  if (a === "siteopen") { const s = await dbGet("sites", n); window.open(buildPreview(s.files), "_blank"); }
+});
+
+document.addEventListener("submit", async (ev) => {
+  const f = ev.target.closest("form[data-form]"); if (!f) return;
+  ev.preventDefault();
+  const kind = f.dataset.form, n = f.dataset.n, fd = new FormData(f);
+  const field = (k) => (fd.get(k) || "").toString();
+  const fileOf = (k) => { const i = f.querySelector(`input[type=file][name=${k}]`); return i && i.files && i.files[0]; };
+  try {
+    if (kind === "search") {
+      const q = field("q").trim(); if (!q) return;
+      if (backendUp) {
+        try {
+          const r = await fetch(apiBase() + "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: q }) });
+          if (r.ok) { const j = await r.json(); localStorage.setItem("tok", j.token); sessionStorage.setItem("auth", "api"); return go("#/admin"); }
+          if (r.status === 401) { pHome.q = q; pHome.searched = true; return render(); }
+        } catch (e) { backendUp = false; /* السيرفر مش متاح: نكمل بالوضع المحلي */ }
+      }
+      const stored = lsGet("secret_hash", DEFAULT_HASH);
+      if (secretHash(q) === stored) { sessionStorage.setItem("auth", "local"); return go("#/admin"); }
+      fails = (fails || 0) + 1; await sleep(Math.min(2 ** (fails - 1), 8) * 1000);
+      pHome.q = q; pHome.searched = true; return render();
+    }
+    if (kind === "secret") {
+      const s = field("secret").trim(); if (!s) return;
+      if (s.length < 4 || s.length > 100) { flash.push(t("badsecret")); return render(); }
+      if (isApi()) await api("/api/settings", { secret: s });
+      lsSet("secret_hash", secretHash(s)); flash.push(t("secretsaved")); return render();
+    }
+    if (kind === "apiurl") {
+      let u = field("api").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\/[^\s]+$/i.test(u)) { flash.push(t("err")); return render(); }
+      localStorage.setItem("api_url", u); logout(); await pingBackend(); flash.push(t("apisaved")); return go("#/");
+    }
+    if (kind === "base") { await api("/api/settings", { base_host: field("base_host").trim().replace(/^https?:\/\//i, "") }); flash.push(t("saved")); return render(); }
+    if (kind === "limits") {
+      const v = /^\d+$/.test(field("max_sites")) ? parseInt(field("max_sites"), 10) : NaN;
+      if (!(v >= 1 && v <= 1000)) { flash.push(t("badlimits")); return render(); }
+      if (isApi()) await api("/api/settings", { max_sites: v }); else lsSet("max_sites", v);
+      flash.push(t("saved")); return render();
+    }
+    if (kind === "instr") {
+      const ins = Object.assign({ ar: "", en: "" }, localInstr());
+      if (ev.submitter && ev.submitter.name === "reset") ins[LANG0()] = ""; else ins[LANG0()] = field("text").slice(0, 20000);
+      lsSet("instr", ins);
+      if (isApi()) await api("/api/settings", { instructions: ins });
+      flash.push(t("instrsaved")); return render();
+    }
+    if (kind === "git") {
+      const url = field("url").trim();
+      if (!GIT_RE.test(url)) { flash.push(t("badgit")); return render(); }
+      await api("/api/sites/" + encodeURIComponent(n) + "/git", { url }); flash.push(t("cloning")); return render();
+    }
+    if (kind === "pubnew") {
+      const name = field("name").trim(), code = field("code");
+      if (!NAME_RE.test(name)) { flash.push(t("badname")); return render(); }
+      let files = []; try { files = await collectSiteFiles(f.querySelector("input[type=file]")); } catch (e) { flash.push(t("badzip")); return render(); }
+      if (code.trim()) { files = files.filter((x) => x.path !== "index.html"); files.push({ path: "index.html", data: enc(code) }); }
+      if (!files.length) { flash.push(t("needsite")); return render(); }
+      if (!files.some((x) => x.path === "index.html")) { flash.push(t("needindex")); return render(); }
+      if (files.reduce((a, x) => a + x.data.length, 0) > 15 * 1024 * 1024) { flash.push(t("toobig")); return render(); }
+      if (backendUp) {
+        const r = await fetch(apiBase() + "/api/public-upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, files: files.map((x) => ({ path: x.path, b64: b64(x.data) })) }) });
+        let j = {}; try { j = await r.json(); } catch (e) { /* none */ }
+        if (!r.ok) { flash.push(j.error === "name used" ? t("nameused") : (j.error || t("err"))); return render(); }
+        sessionStorage.setItem("last", JSON.stringify({ name: j.name, port: j.port })); return go("#/done");
+      }
+      if (await dbGet("sites", name)) { flash.push(t("nameused")); return render(); }
+      if ((await dbAll("sites")).length >= localMax()) { flash.push(t("limitsites")); return render(); }
+      const rec = { name, running: true, files: files.map((x) => ({ path: x.path, data: x.data.buffer.slice(x.data.byteOffset, x.data.byteOffset + x.data.byteLength) })) };
+      await dbPut("sites", rec);
+      try { window.open(buildPreview(rec.files), "_blank"); } catch (e) { /* popup blocked */ }
+      flash.push(t("localnote")); return render();
+    }
+    if (kind === "sitenew") {
+      const name = field("name").trim(), code = field("code");
+      if (!NAME_RE.test(name)) { flash.push(t("badname")); return render(); }
+      let files = []; try { files = await collectSiteFiles(f.querySelector("input[type=file]")); } catch (e) { flash.push(t("badzip")); return render(); }
+      if (code.trim()) { files = files.filter((x) => x.path !== "index.html"); files.push({ path: "index.html", data: enc(code) }); }
+      if (!files.length) { flash.push(t("needsite")); return render(); }
+      if (!files.some((x) => x.path === "index.html")) { flash.push(t("needindex")); return render(); }
+      if (isApi()) { await api("/api/sites", { name, files: files.map((x) => ({ path: x.path, b64: b64(x.data) })) }); return go("#/admin/site/" + name); }
+      if (await dbGet("sites", name)) { flash.push(t("nameused")); return render(); }
+      if ((await dbAll("sites")).length >= localMax()) { flash.push(t("limitsites")); return render(); }
+      const rec = { name, running: true, files: files.map((x) => ({ path: x.path, data: x.data.buffer.slice(x.data.byteOffset, x.data.byteOffset + x.data.byteLength) })) };
+      await dbPut("sites", rec);
+      try { window.open(buildPreview(rec.files), "_blank"); } catch (e) { /* popup blocked */ }
+      return go("#/admin/site/" + name);
+    }
+    if (kind === "siteupload") {
+      let files = []; try { files = await collectSiteFiles(f.querySelector("input[type=file]")); } catch (e) { flash.push(t("badzip")); return render(); }
+      if (!files.length) { flash.push(t("nofiles")); return render(); }
+      if (isApi()) await api("/api/sites/" + encodeURIComponent(n) + "/files", { files: files.map((x) => ({ path: x.path, b64: b64(x.data) })) });
+      else { const s = await dbGet("sites", n); for (const x of files) { s.files = s.files.filter((y) => y.path !== x.path); s.files.push({ path: x.path, data: x.data.buffer.slice(x.data.byteOffset, x.data.byteOffset + x.data.byteLength) }); } await dbPut("sites", s); }
+      flash.push(t("siteok")); return render();
+    }
+    if (kind === "sitecode") {
+      const code = field("code");
+      if (isApi()) await api("/api/sites/" + encodeURIComponent(n) + "/files", { files: [{ path: "index.html", b64: b64(enc(code)) }] });
+      else { const s = await dbGet("sites", n); s.files = s.files.filter((y) => y.path !== "index.html"); const u = enc(code); s.files.push({ path: "index.html", data: u.buffer }); await dbPut("sites", s); }
+      flash.push(t("saved")); return render();
+    }
+  } catch (e) { if (e.message !== "login") { flash.push(e.message || t("err")); render(); } }
+});
+let fails = 0;
+
+(async function init() { await pingBackend(); if (auth() === "api" && !backendUp) logout(); render(); })();
+</script>
+</body>
+</html>
